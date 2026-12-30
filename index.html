@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b55"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Test Ruffier"><link rel="manifest" href="manifest.webmanifest">
+<title>Test de Ruffier</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:16px;background:#f2f5f7;color:#183142;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:600px;margin:auto}.hero{background:#123b55;color:white;padding:22px;border-radius:18px}
+h1{margin:0 0 7px;font-size:25px}h2{font-size:18px;margin:0 0 14px}.muted{color:#607583;font-size:13px;line-height:1.5}
+.card{background:white;border:1px solid #e0e8ed;border-radius:15px;padding:17px;margin:13px 0}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:15px 0}
+label{font-weight:650;font-size:14px}.hint{display:block;color:#607583;font-size:12px;font-weight:400;margin-top:3px}
+input{width:105px;padding:12px;border:1px solid #bdcbd4;border-radius:10px;font-size:18px;text-align:center}
+button{width:100%;padding:14px;margin-top:8px;border:0;border-radius:11px;background:#12658a;color:white;font-size:16px;font-weight:700}
+.secondary{background:#e8f0f4;color:#16465f}.result{font-size:34px;font-weight:800;color:#12658a;margin:5px 0}
+.pill{display:inline-block;background:#e8f3f7;padding:7px 10px;border-radius:18px;font-size:13px;font-weight:700}
+.formula{padding:10px;background:#f1f5f7;border-radius:8px;font-family:monospace;font-size:13px;line-height:1.6}
+.warning{background:#fff7e8;border-left:4px solid #d59a32;padding:11px;border-radius:7px;font-size:13px;line-height:1.5}
+.hidden{display:none}footer{text-align:center;color:#71818c;font-size:12px;padding:12px}
+</style></head><body><main>
+<header class="hero"><h1>Test de Ruffier</h1><div style="font-size:14px;opacity:.9">Calcul des indices de Ruffier et de Dickson</div></header>
+<section class="card"><h2>Fréquences cardiaques</h2>
+<div class="field"><label for="p0">P0 — au repos<span class="hint">Après 5 min assis (bpm)</span></label><input id="p0" type="number" min="30" max="220" inputmode="numeric" placeholder="65"></div>
+<div class="field"><label for="p1">P1 — immédiatement après effort<span class="hint">Après 30 flexions en 45 secondes (bpm)</span></label><input id="p1" type="number" min="30" max="240" inputmode="numeric" placeholder="120"></div>
+<div class="field"><label for="p2">P2 — après récupération<span class="hint">À 1 minute (bpm)</span></label><input id="p2" type="number" min="30" max="240" inputmode="numeric" placeholder="80"></div>
+<button id="calc">Calculer</button><button class="secondary" id="reset">Effacer</button></section>
+<section class="card hidden" id="results" aria-live="polite"><h2>Résultats</h2>
+<div class="muted">Indice de Ruffier</div><div class="result" id="r">—</div><span class="pill" id="classif"></span><p class="muted" id="rnote"></p>
+<hr style="border:0;border-top:1px solid #e5ecef;margin:16px 0">
+<div class="muted">Indice de Dickson</div><div class="result" id="d">—</div><p class="muted">Indice calculé ; interprétation à contextualiser, sans seuil universel.</p>
+<div class="formula">Ruffier = (P0 + P1 + P2 − 200) / 10<br>Dickson = [(P1 − 70) + 2 × (P2 − P0)] / 10</div></section>
+<section class="card"><h2>Protocole</h2><p class="muted">1. Repos assis 5 minutes, mesurer P0. 2. Effectuer 30 flexions en 45 secondes, selon une amplitude standardisée. 3. Mesurer P1 immédiatement. 4. Mesurer P2 après une minute de récupération.</p>
+<div class="warning"><b>Prudence :</b> test indicatif, non diagnostique. Ne pas le réaliser en cas de douleur thoracique, malaise, dyspnée inhabituelle, fièvre ou contre-indication à l'effort. Arrêter en cas de symptôme. Les classifications historiques dépendent du protocole et ne remplacent pas l'évaluation clinique.</div></section>
+<footer>Calcul effectué localement. Aucune donnée n'est transmise ni sauvegardée.</footer>
+</main><script>
+const el=id=>document.getElementById(id);
+el('calc').onclick=()=>{let a=['p0','p1','p2'].map(id=>Number(el(id).value));if(a.some((v,i)=>!Number.isFinite(v)||v<(30)||v>(i===0?220:240))){alert('Saisissez trois fréquences cardiaques valides en bpm.');return;}
+let [p0,p1,p2]=a,r=(p0+p1+p2-200)/10,d=((p1-70)+2*(p2-p0))/10;
+let c=r<0?'Très bon (historique)':r<=5?'Bon (historique)':r<=10?'Moyen (historique)':r<=15?'Faible (historique)':'Très faible (historique)';
+el('r').textContent=r.toFixed(1);el('d').textContent=d.toFixed(1);el('classif').textContent=c;el('rnote').textContent='Classification historique indicative uniquement ; tenir compte de l’âge, du protocole et du contexte clinique.';el('results').classList.remove('hidden');el('results').scrollIntoView({behavior:'smooth'});};
+el('reset').onclick=()=>{['p0','p1','p2'].forEach(id=>el(id).value='');el('results').classList.add('hidden');};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>

@@ -1,0 +1,8 @@
+{
+  "name": "Test de Ruffier",
+  "short_name": "Ruffier",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f2f5f7",
+  "theme_color": "#123b55"
+}
